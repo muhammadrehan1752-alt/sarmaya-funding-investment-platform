@@ -1,0 +1,67 @@
+{
+  "projectInfo": {
+    "name": "Sarmaya"
+  },
+  "collections": [
+    {
+      "name": "users",
+      "path": "users/{userId}",
+      "description": "User profiles (investors, donors, founders)",
+      "fields": [
+        { "name": "uid", "type": "string", "description": "Firebase Auth User ID", "required": true },
+        { "name": "email", "type": "string", "description": "User email address", "required": true },
+        { "name": "displayName", "type": "string", "description": "Full name", "required": false },
+        { "name": "photoURL", "type": "string", "description": "Avatar URL", "required": false },
+        { "name": "role", "type": "string", "description": "'investor', 'donor', 'founder'", "required": true },
+        { "name": "createdAt", "type": "timestamp", "description": "Account creation time", "required": true }
+      ],
+      "access": {
+        "read": "request.auth != null",
+        "create": "request.auth.uid == userId",
+        "update": "request.auth.uid == userId"
+      }
+    },
+    {
+      "name": "campaigns",
+      "path": "campaigns/{campaignId}",
+      "description": "Crowdfunding and investment campaigns",
+      "fields": [
+        { "name": "title", "type": "string", "description": "Campaign title", "required": true },
+        { "name": "imageUrl", "type": "string", "description": "Main cover image URL", "required": false },
+        { "name": "images", "type": "array", "description": "Array of base64 image strings", "required": false },
+        { "name": "creatorId", "type": "string", "description": "User ID of creator", "required": true },
+        { "name": "type", "type": "string", "description": "'donation', 'equity', 'reward'", "required": true },
+        { "name": "status", "type": "string", "description": "'draft', 'active', 'funded', 'closed'", "required": true },
+        { "name": "targetAmount", "type": "number", "description": "Funding goal", "required": true },
+        { "name": "raisedAmount", "type": "number", "description": "Current raised amount", "required": true },
+        { "name": "supportersCount", "type": "number", "description": "Number of backers", "required": true },
+        { "name": "createdAt", "type": "timestamp", "description": "Creation timestamp", "required": true }
+      ],
+      "access": {
+        "read": "true",
+        "create": "request.auth != null",
+        "update": "request.auth.uid == resource.data.creatorId",
+        "delete": "request.auth.uid == resource.data.creatorId"
+      }
+    },
+    {
+      "name": "transactions",
+      "path": "transactions/{transactionId}",
+      "description": "Donations or investments made",
+      "fields": [
+        { "name": "userId", "type": "string", "description": "Investor/Donor ID", "required": true },
+        { "name": "campaignId", "type": "string", "description": "Campaign ID", "required": true },
+        { "name": "amount", "type": "number", "description": "Transaction amount", "required": true },
+        { "name": "type", "type": "string", "description": "'donation', 'investment'", "required": true },
+        { "name": "status", "type": "string", "description": "'pending', 'completed', 'failed'", "required": true },
+        { "name": "createdAt", "type": "timestamp", "description": "Transaction timestamp", "required": true }
+      ],
+      "access": {
+        "read": "request.auth != null && (request.auth.uid == resource.data.userId || request.auth.uid == get(/databases/$(database)/documents/campaigns/$(resource.data.campaignId)).data.creatorId)",
+        "create": "request.auth != null && request.auth.uid == request.resource.data.userId",
+        "update": "false",
+        "delete": "false"
+      }
+    }
+  ]
+}

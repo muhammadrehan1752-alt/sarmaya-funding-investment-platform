@@ -1,0 +1,6 @@
+{
+  "name": "Sarmaya - Funding & Investment Platform",
+  "description": "A comprehensive platform for crowdfunding, donations, and startup equity investments in Pakistan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
